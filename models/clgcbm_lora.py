@@ -11,14 +11,16 @@ from tqdm import tqdm
 import torch
 import torch.nn as nn
 import torch.nn.functional as F
-from torch.utils.data import DataLoader
+from torch.utils.data import DataLoader, Dataset
 from typing import Dict, List, Optional, Tuple
+import clip
+import copy
 
 # 导入基类和工具
 from models.base import BaseLearner
-from utils.inc_net import PrototypicalNet
+from utils.inc_net import PrototypicalNet, Gateway
 from utils.lora_modules import LoRAManager
-from utils.data_manager import DataManager
+from utils.data_manager import DataManager, FeatureDataset
 from utils.toolkit import count_parameters, tensor2numpy
 
 
@@ -80,6 +82,17 @@ class CLGCBMLoRA(BaseLearner):
         self.gamma_anchor = args.get('gamma_anchor', 0.5)
         self.beta_orth = args.get('beta_orth', 0.1)
         
+        # 原始CLG-CBM的cluster相关属性
+        self.gateway = Gateway(args, self._device).to(self._device)
+        self.bottleneck = None  # 存储所有选中的概念特征
+        self.raw_concepts = []  # 存储概念的文本描述
+        self.stage = 0  # 0: 属性选择阶段, 1: CBL训练阶段
+        self.ori_protos = []  # 原始类别原型（用于防遗忘）
+        self.ori_covs = []  # 原型协方差（用于高斯采样）
+        self.cpt_table = [0]  # 累积概念计数
+        self.names = None  # 类别名称的CLIP编码
+        self.topk = 5  # 评估时的topk值
+        
     def incremental_train(self):
         """增量训练主函数"""
         self._cur_task += 1
@@ -99,6 +112,7 @@ class CLGCBMLoRA(BaseLearner):
         
         # 扩展分类器
         self._expand_classifier()
+        print(f"self.classifier.shape: {self.classifier.weight.shape}")
         
         # 训练
         self._train_task()
@@ -138,99 +152,202 @@ class CLGCBMLoRA(BaseLearner):
         )
         
     def _extract_concepts(self):
-        """提取当前任务的概念特征"""
+        """
+        使用原始CLG-CBM的cluster方法提取并选择概念
+        通过Mahalanobis距离的Gateway网络进行多中心聚类选择
+        """
         # 获取当前任务的概念
-        task_classes = range(self._known_classes, self._total_classes)
-        attributes, names, cpt_count = self.data_manager.get_attributes(
-            self.args["dataset"].lower(),
-            list(task_classes)
-        )
+        concept_cls = list(range(self._known_classes, self._total_classes))
+        num_attributes = self.args.get('pool', 10) * (self._total_classes - self._known_classes)
         
-        # 获取概念数量限制
-        lora_config = self.args.get('lora_config', {})
-        max_concepts_per_task = lora_config.get('num_concepts_per_task', None)
+        # 调用原始cluster方法
+        attribute_embeddings, class_name_embeddings = self.cluster(concept_cls, num_attributes)
         
-        # 使用 CLIP 文本编码器提取概念特征
-        concept_features = []
-        with torch.no_grad():
-            for concept_text in attributes:
-                # 添加前缀
-                prefix = self.data_manager.get_prefix(self.args["dataset"].lower())
-                full_text = prefix + concept_text
-                
-                # CLIP tokenize and encode
-                import clip
-                text_tokens = clip.tokenize([full_text]).to(self._device)
-                text_features = self._network.convnet.encode_text(text_tokens)
-                text_features = text_features / text_features.norm(dim=-1, keepdim=True)
-                
-                concept_features.append(text_features.cpu())
+        # 更新全局概念池
+        self.bottleneck = (attribute_embeddings.to(self._device) 
+                          if self.bottleneck is None 
+                          else torch.concat((self.bottleneck, attribute_embeddings.to(self._device)), dim=0))
         
-        concept_features = torch.cat(concept_features, dim=0)
+        # 为兼容性：保存到global_concept_pool
+        self.global_concept_pool.append(attribute_embeddings)
         
-        # 如果设置了概念数量限制，进行概念选择
-        if max_concepts_per_task is not None and len(concept_features) > max_concepts_per_task:
-            # 使用均匀采样进行概念选择（简化版本，实际应用中可以使用更复杂的多样性选择）
-            # 为了保持多样性，我们按照均匀间隔选择概念
-            step = len(concept_features) // max_concepts_per_task
-            indices = list(range(0, len(concept_features), step))[:max_concepts_per_task]
-            # 确保我们恰好有max_concepts_per_task个概念
-            if len(indices) < max_concepts_per_task:
-                # 添加剩余的概念直到达到所需数量
-                remaining = [i for i in range(len(concept_features)) if i not in indices]
-                indices.extend(remaining[:max_concepts_per_task - len(indices)])
-            concept_features = concept_features[indices]
-            logging.info(f'Task {self._cur_task}: Selected {len(concept_features)} concepts from {len(attributes)} total concepts')
-        else:
-            logging.info(f'Task {self._cur_task}: Extracted {len(concept_features)} concepts')
-        
-        # 保存到全局池
-        start_idx = len(self.global_concept_pool)
-        self.global_concept_pool.append(concept_features)
-        
-        # 记录任务的概念范围
-        end_idx = start_idx + len(concept_features)
+        # 记录任务概念范围
+        start_idx = sum([c.shape[0] for c in self.global_concept_pool[:-1]]) if len(self.global_concept_pool) > 1 else 0
+        end_idx = start_idx + attribute_embeddings.shape[0]
         self.task_concept_ranges[self._cur_task] = (start_idx, end_idx)
         
+        # 更新累积概念计数
+        self.cpt_table.append(self.bottleneck.shape[0])
+        
+        # 更新类别名称
+        self.names = (class_name_embeddings 
+                     if self.names is None 
+                     else torch.cat((self.names, class_name_embeddings), dim=0))
+    
+    def cluster(self, concept_cls, num_attributes=None):
+        """
+        原始CLG-CBM的cluster方法：通过Mahalanobis距离聚类选择概念
+        
+        Args:
+            concept_cls: 当前任务的类别列表
+            num_attributes: 选择的概念数量
+        
+        Returns:
+            attribute_embeddings: 选中概念的CLIP特征 [num_selected, 512]
+            class_name_embeddings: 类别名称的CLIP编码
+        """
+        # 1. 属性选择阶段
+        self.stage = 0
+        attributes, names, counter = self.data_manager.get_attributes(
+            self.args["dataset"].lower(), concept_cls)
+        
+        # 2. 确定prompt模板
+        dataset_name = self.args['dataset']
+        if dataset_name == 'cub200':
+            prompt = "A photo of {}, a kind of bird."
+        elif dataset_name == 'cifar100':
+            prompt = "A photo of a {}"
+        elif dataset_name == 'flower':
+            prompt = "A photo of {}, a kind of flower."
+        elif dataset_name == 'food':
+            prompt = "A photo of {}, food."
+        elif dataset_name == 'cars':
+            prompt = "A photo of {}, car."
+        elif dataset_name == 'pets':
+            prompt = "A photo of {}, pet."
+        elif dataset_name == 'tinyimagenet':
+            prompt = "A photo of {}."
+        elif dataset_name == 'imagenet100':
+            prompt = "A good photo of {}."
+        else:
+            prompt = "A photo of a {}."
+        
+        # 3. 编码属性（概念）为CLIP特征
+        attribute_embeddings = []
+        print(f"Encoding {len(attributes)} attributes...")
+        for i in range((len(attributes) // self.args["batch_size"]) + 1):
+            # 分批处理
+            sub_attributes = attributes[i * self.args["batch_size"]: (i + 1) * self.args["batch_size"]]
+            if len(sub_attributes) == 0:
+                continue
+            
+            # 添加前缀并编码
+            prefix = self.data_manager.get_prefix(self.args)
+            clip_attributes_embeddings = clip.tokenize(
+                [prefix + attr for attr in sub_attributes]).to(self._device)
+            
+            # 获取CLIP文本特征
+            embeddings = self._network.convnet.encode_text(clip_attributes_embeddings)
+            attribute_embeddings += [embedding.detach().cpu() for embedding in embeddings]
+        
+        # 4. 编码类别名称
+        class_name_embeddings = clip.tokenize(
+            [prompt.format(name) for name in names]).to(self._device)
+        
+        # 5. 获取图像特征
+        train_features, train_labels = self.get_image_embeddings(self.train_loader)
+        test_features, test_labels = self.get_image_embeddings(self.test_loader)
+        
+        # 6. 处理属性特征
+        attribute_embeddings = torch.stack(attribute_embeddings).float()
+        attribute_embeddings = attribute_embeddings / attribute_embeddings.norm(dim=-1, keepdim=True)
+        print(f"num_attributes: {attribute_embeddings.shape[0]}")
+        
+        # 7. 计算Mahalanobis距离的统计量（用于正则化）
+        print("Clustering...")
+        mu = torch.mean(attribute_embeddings, dim=0)
+        sigma_inv = torch.linalg.inv(torch.cov(attribute_embeddings.T))
+        configs = {
+            'mu': mu,
+            'sigma_inv': sigma_inv,
+            'mean_distance': np.mean([self.mahalanobis_distance(embed, mu, sigma_inv).cpu() 
+                                     for embed in attribute_embeddings])
+        }
+        
+        # 8. 构建Gateway网络进行聚类中心学习
+        out_dim = self._total_classes - self._known_classes
+        self.gateway.gate = self.gateway.generate_gate(
+            self.args["linear_model"],
+            input_dim=attribute_embeddings.shape[-1],
+            output_dim=out_dim,
+            num_attributes=attribute_embeddings.shape[0])
+        self.gateway = self.gateway.to(self._device)
+        
+        # 9. 创建特征数据加载器
+        train_score_dataset = FeatureDataset(train_features, train_labels)
+        train_loader = DataLoader(
+            train_score_dataset,
+            batch_size=self.args['batch_size'],
+            drop_last=False,
+            shuffle=True,
+            num_workers=self.args["num_workers"])
+        
+        test_score_dataset = FeatureDataset(test_features, test_labels)
+        test_loader = DataLoader(
+            test_score_dataset,
+            batch_size=self.args['batch_size'],
+            drop_last=False,
+            shuffle=False,
+            num_workers=self.args["num_workers"])
+        
+        # 10. 训练Gateway网络以学习聚类中心
+        best_model = self._train_gateway(
+            self.gateway, train_loader, test_loader,
+            regularizer='mahalanobis', configs=configs)
+        
+        # 11. 提取聚类中心
+        centers = best_model[0].weight.detach().cpu().numpy()
+        self.gateway.gate = None  # 重置gate
+        
+        # 12. 基于聚类中心选择代表性概念
+        selected_idxes = []
+        print(f"select {num_attributes} attributes out of {len(attribute_embeddings)}")
+        for center in centers:
+            center = center / np.linalg.norm(center)
+            distances = np.sum((attribute_embeddings.numpy() - center.reshape(1, -1)) ** 2, axis=1)
+            sorted_idxes = np.argsort(distances)
+            for elem in sorted_idxes:
+                if elem not in selected_idxes:
+                    selected_idxes.append(elem)
+                    break
+        
+        selected_idxes = np.array(selected_idxes[:num_attributes])
+        
+        # 13. 保存原始概念文本
+        for j in selected_idxes:
+            self.raw_concepts.append(attributes[j])
+        
+        return attribute_embeddings[selected_idxes].clone().detach(), class_name_embeddings.clone().detach()
+        
     def _expand_classifier(self):
-        """扩展稀疏分类器"""
+        """
+        扩展或初始化分类器：从特征维度(512)到类别数的线性映射
+        与原始CLG-CBM一致：使用加权特征而非概念得分进行分类
+        """
+        feat_dim = 512  # CLIP 特征维度
+        total_classes = self._total_classes
+        
         if self.classifier is None:
-            # 初始化分类器
-            total_concepts = sum([c.shape[0] for c in self.global_concept_pool])
-            self.classifier = nn.Linear(
-                total_concepts, 
-                self._total_classes,
-                bias=False
-            ).to(self._device)
+            # 初始化分类器：512 -> num_classes
+            self.classifier = nn.Linear(feat_dim, total_classes, bias=False).to(self._device)
             nn.init.xavier_uniform_(self.classifier.weight)
         else:
-            # 扩展分类器
-            old_weight = self.classifier.weight.data
-            old_in_features = self.classifier.in_features
-            old_out_features = self.classifier.out_features
+            # 增量扩展：保留旧权重，只扩展类别维度
+            # 旧分类器权重形状：[old_num_classes, 512]
+            old_weight = self.classifier.weight.data  # shape: [old_out_features, 512]
+            old_out_features = old_weight.shape[0]
+            # old_out_features 应该等于旧的类别数，列数应该总是 512
             
-            # 新的维度
-            new_concepts = self.global_concept_pool[-1].shape[0]
-            new_in_features = old_in_features + new_concepts
-            new_out_features = self._total_classes
+            # 创建新权重矩阵：[new_num_classes, 512]
+            new_weight = torch.zeros(total_classes, feat_dim, device=old_weight.device, dtype=old_weight.dtype)
+            # 拷贝旧类别的权重
+            new_weight[:old_out_features, :] = old_weight
+            # 新增类别使用小随机初始化
+            new_classes = total_classes - old_out_features
+            with torch.no_grad():
+                nn.init.xavier_uniform_(new_weight[old_out_features:, :])
             
-            # 创建新分类器
-            self.classifier = nn.Linear(
-                new_in_features, 
-                new_out_features,
-                bias=False
-            ).to(self._device)
-            
-            # 复制旧权重
-            self.classifier.weight.data[:old_out_features, :old_in_features] = old_weight
-            
-            # 新部分初始化
-            nn.init.xavier_uniform_(
-                self.classifier.weight.data[old_out_features:, :]
-            )
-            nn.init.xavier_uniform_(
-                self.classifier.weight.data[:, old_in_features:]
-            )
+            self.classifier.weight.data = new_weight
             
     def _train_task(self):
         """训练当前任务"""
@@ -279,7 +396,12 @@ class CLGCBMLoRA(BaseLearner):
     def _forward(self, images):
         """
         前向传播
-        实现核心的 LoRA + 跨模态注意力机制
+        实现与原始CLG-CBM一致的特征加权分类机制：
+        1. 提取视觉特征和文本概念
+        2. 通过注意力得到概念激化得分 (CSV): [B, num_concepts]
+        3. 通过加权得到加权特征: weighted_x = csv * x 
+           (特征维度加权，扩展csv从[B, C]到[B, 512]或使用归一化注意力权重)
+        4. 将加权特征送入分类头得到logits
         """
         batch_size = images.shape[0]
         
@@ -299,17 +421,27 @@ class CLGCBMLoRA(BaseLearner):
         all_concepts = all_concepts.float()  # Convert to float32 for LoRA compatibility
         concept_enhanced = self.lora_manager.text_lora(all_concepts)  # [N_concepts, 512]
         
-        # 4. 应用跨模态注意力
+        # 4. 应用跨模态注意力，得到概念激化得分(CSV)
         attended_visual, attention_scores = self.lora_manager.cross_attention(visual_enhanced, concept_enhanced)
+        # attention_scores: [B, num_concepts] - 概念激化得分
         
-        # 5. 为了分类，我们使用注意力得分（已经归一化）
-        # 注意力得分形状为 [batch_size, num_concepts]
+        # 5. 特征加权重组（与原始CLG-CBM一致）
+        # 使用概念得分对原始特征进行加权
+        # 方法：对attention_scores进行L2归一化后，与原始特征按元素相乘（通过求和池化）
+        csv_normalized = F.normalize(attention_scores, p=2, dim=1)  # [B, num_concepts]，L2归一化
         
-        # 5. B 投影（这里我们直接使用注意力得分作为概念激活）
-        # 注意：为了保持可解释性，我们使用池化后的注意力得分
+        # 计算加权特征：通过attention scores对原始特征的贡献进行加权
+        # 将概念特征与注意力权重结合
+        # weighted_feature = attention_scores.unsqueeze(2) * concept_enhanced.unsqueeze(0)  # [B, C, 512]
+        # weighted_feature = weighted_feature.mean(dim=1)  # [B, 512]
+        
+        # 或者使用更简洁的方式：注意力权重加权求和
+        weighted_feature = attention_scores @ all_concepts  # [B, num_concepts] @ [num_concepts, 512] = [B, 512]
+        weighted_feature = weighted_feature + visual_features  # 残差连接，保持原始特征信息
+        weighted_feature = F.normalize(weighted_feature, p=2, dim=1)  # 归一化
         
         # 6. 分类
-        logits = self.classifier(attention_scores)  # [B, num_classes]
+        logits = self.classifier(weighted_feature)  # [B, num_classes]
         
         return logits, attention_scores
     
@@ -391,39 +523,213 @@ class CLGCBMLoRA(BaseLearner):
         accuracy = 100 * correct / total
         return accuracy
     
-    def eval_task(self, save_conf=False):
-        """评估任务性能（继承自基类）"""
-        acc = self._evaluate()
-        # 创建与原始CLG-CBM兼容的返回格式
-        # 提供与原始方法相似的分组信息结构
-        grouped = {'total': acc}
+    # def eval_task(self, save_conf=False):
+    #     """评估任务性能（继承自基类）"""
+    #     acc = self._evaluate()
+    #     # 创建与原始CLG-CBM兼容的返回格式
+    #     # 提供与原始方法相似的分组信息结构
+    #     grouped = {'total': acc}
         
-        # 模拟原始CLG-CBM的分组信息格式
-        # 在实际应用中，这里应该基于每个类别的准确率来计算各组准确率
-        # 为了保持与原始日志格式的兼容性，我们提供预期的键
-        if self._known_classes >= 20:
-            # 有两个或更多任务时，模拟任务分组
-            grouped['00-09'] = acc  # 前10类的准确率（简化处理）
-            grouped['10-19'] = acc  # 后10类的准确率（简化处理）
-            grouped['old'] = acc    # 旧任务的准确率（简化处理）
-            grouped['new'] = acc    # 新任务的准确率（简化处理）
-        elif self._known_classes >= 10:
-            # 只有第一个任务完成时
-            grouped['00-09'] = acc  # 第一任务的准确率
-            grouped['old'] = acc    # 旧任务准确率
-            grouped['new'] = acc    # 新任务准确率（当前为0，因为还没有新任务）
-        else:
-            # 只有第一个任务在进行中或刚开始
-            grouped['old'] = acc    # 旧任务准确率
-            grouped['new'] = acc    # 新任务准确率
+    #     # 模拟原始CLG-CBM的分组信息格式
+    #     # 在实际应用中，这里应该基于每个类别的准确率来计算各组准确率
+    #     # 为了保持与原始日志格式的兼容性，我们提供预期的键
+    #     if self._known_classes >= 20:
+    #         # 有两个或更多任务时，模拟任务分组
+    #         grouped['00-09'] = acc  # 前10类的准确率（简化处理）
+    #         grouped['10-19'] = acc  # 后10类的准确率（简化处理）
+    #         grouped['old'] = acc    # 旧任务的准确率（简化处理）
+    #         grouped['new'] = acc    # 新任务的准确率（简化处理）
+    #     elif self._known_classes >= 10:
+    #         # 只有第一个任务完成时
+    #         grouped['00-09'] = acc  # 第一任务的准确率
+    #         grouped['old'] = acc    # 旧任务准确率
+    #         grouped['new'] = acc    # 新任务准确率（当前为0，因为还没有新任务）
+    #     else:
+    #         # 只有第一个任务在进行中或刚开始
+    #         grouped['old'] = acc    # 旧任务准确率
+    #         grouped['new'] = acc    # 新任务准确率
             
-        cnn_accy = {
-            'grouped': grouped,
-            'top1': acc,
-            'top5': acc
-        }
+    #     cnn_accy = {
+    #         'grouped': grouped,
+    #         'top1': acc,
+    #         'top5': acc
+    #     }
         
-        return cnn_accy, None
+    #     return cnn_accy, None
+    
+    def get_image_embeddings(self, loader):
+        """
+        获取图像的CLIP特征嵌入
+        
+        Args:
+            loader: 数据加载器
+            
+        Returns:
+            features: numpy数组，形状 [N, 512]
+            labels: numpy数组，形状 [N]
+        """
+        with torch.no_grad():
+            features = []
+            labels = []
+            for i, (_, images, targets) in enumerate(loader):
+                images, targets = images.to(self._device), targets.to(self._device)
+                # 提取CLIP视觉特征
+                image_features = self._network.extract_vector(images)
+                # 归一化
+                image_features /= image_features.norm(dim=-1, keepdim=True)
+                # [B, 512]
+                features.append(image_features.cpu())
+                labels.append(targets.cpu())
+            
+            features = torch.cat(features)
+            labels = torch.cat(labels)
+        
+        features = np.array(features)
+        labels = np.array(labels)
+        
+        return features, labels
+    
+    def mahalanobis_distance(self, x, mu, sigma_inv):
+        """
+        计算Mahalanobis距离
+        
+        Args:
+            x: 向量或向量组
+            mu: 均值向量
+            sigma_inv: 协方差矩阵的逆
+            
+        Returns:
+            Mahalanobis距离
+        """
+        if self.stage:  # 属性选择阶段：单个向量
+            x = x - mu
+            mahal = torch.sqrt(x @ sigma_inv @ x.T)
+        else:  # CBL训练阶段：向量组
+            x = x - mu.unsqueeze(0)
+            mahal = torch.diag(x @ sigma_inv @ x.T).mean()
+        return mahal
+    
+    def _train_gateway(self, model, train_loader, test_loader, regularizer=None, configs=None):
+        """
+        训练Gateway网络以学习聚类中心
+        
+        Args:
+            model: Gateway模型
+            train_loader: 训练数据加载器
+            test_loader: 测试数据加载器
+            regularizer: 正则化器类型
+            configs: 正则化配置
+            
+        Returns:
+            best_model: 最佳模型
+            best_acc: 最佳准确率
+        """
+        lr = self.args["lr"]
+        optimizer = torch.optim.Adam(model.gate.parameters(), lr=lr)
+        
+        self._epoch_num = self.args["epochs"]
+        loss_function = torch.nn.CrossEntropyLoss().to(self._device)
+        
+        best_model, best_acc = self._train_function_gateway(
+            model, train_loader, test_loader, optimizer,
+            regularizer, configs, loss_function)
+        
+        return best_model
+    
+    def _train_function_gateway(self, model, train_loader, test_loader, optimizer,
+                               regularizer=None, configs=None, loss_function=None):
+        """
+        Gateway网络训练函数
+        
+        Args:
+            model: Gateway模型
+            train_loader: 训练加载器
+            test_loader: 测试加载器
+            optimizer: 优化器
+            regularizer: 正则化器
+            configs: 配置
+            loss_function: 损失函数
+            
+        Returns:
+            best_model: 最佳模型
+            best_acc: 最佳准确率
+        """
+        model.train()
+        
+        best_model = model
+        best_acc = 0
+        epochs = self.args["epochs"]
+        offset = self._known_classes
+        
+        for epoch in range(epochs):
+            losses, correct, total = 0, 0, 0
+            for idx, batch in enumerate(train_loader):
+                inputs, targets = batch[1], batch[2]
+                inputs = inputs.float().to(self._device)
+                targets = targets.long().to(self._device)
+                targets -= offset
+                
+                logits = model(inputs)
+                loss = loss_function(logits, targets)
+                loss += self._compute_loss_gateway(regularizer, configs)
+                
+                optimizer.zero_grad()
+                loss.backward()
+                optimizer.step()
+                
+                losses += loss.item()
+                _, preds = torch.max(logits, dim=1)
+                correct += preds.eq(targets.expand_as(preds)).sum()
+                total += len(targets)
+            
+            train_acc = (correct * 100 / total)
+            if epoch % self.args["print_freq"] == 0 or epoch == epochs - 1:
+                test_accuracy = self._compute_accuracy_gateway(model, test_loader, offset)
+                if test_accuracy > best_acc:
+                    best_acc = test_accuracy
+                    best_model = [copy.deepcopy(model.gate)]
+                
+                logging.info('epoch:%d, train loss:%.6f, train accuracy: %.5f, test_accuracy:%.5f'
+                           % (epoch, losses / len(train_loader), train_acc, test_accuracy))
+        
+        return best_model, best_acc
+    
+    def _compute_loss_gateway(self, regularizer, configs):
+        """计算Gateway训练的正则化损失"""
+        if regularizer == 'mahalanobis':
+            weight = self.gateway.gate[0].weight / self.gateway.gate[0].weight.data.norm(dim=-1, keepdim=True)
+            mahalanobis_loss = (self.mahalanobis_distance(weight, configs['mu'].to(self._device),
+                                                         configs['sigma_inv'].to(self._device)) 
+                              - configs['mean_distance']) / (configs['mean_distance'] ** self.args['division_power'])
+            return torch.abs(mahalanobis_loss)
+        elif regularizer == 'cosine':
+            weight = self.gateway.gate[0].weight / self.gateway.gate[0].weight.data.norm(dim=-1, keepdim=True)
+            return self.args['lambda'] * torch.sum(
+                (weight - configs['mu'].unsqueeze(0).to(self._device)) ** 2, dim=-1).mean()
+        else:
+            return 0
+    
+    def _compute_accuracy_gateway(self, model, test_loader, offset=None):
+        """计算Gateway网络的准确率"""
+        model.eval()
+        with torch.no_grad():
+            predictions = []
+            labels = []
+            for idx, batch in enumerate(test_loader):
+                inputs, targets = batch[1], batch[2]
+                inputs = inputs.float().to(self._device)
+                logits = model.gate(inputs)
+                pred = torch.argmax(logits, dim=-1)
+                predictions.append(pred)
+                labels.append(targets)
+            
+            predictions = torch.cat(predictions)
+            labels = torch.cat(labels).to(self._device)
+            if offset is not None:
+                labels -= offset
+        
+        acc = (torch.sum(predictions == labels) / len(predictions) * 100)
+        return acc
     
     def after_task(self):
         """任务结束后的处理"""

@@ -212,6 +212,8 @@ class Player(BaseLearner):
         self._network.explainer, self._network.unity = self._train(self._network,self.train_loader,self.test_loader)
         
         self.test_loader = self.eval_test_loader
+
+        print(f"self._network.explainer.weight.shape: {self._network.explainer.weight.shape}")
         
     def mahalanobis_distance(self,x,mu,sigma_inv):
         if self.stage: 

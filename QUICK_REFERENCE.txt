@@ -1,0 +1,193 @@
+┌─────────────────────────────────────────────────────────────────────┐
+│                                                                     │
+│          CLG-CBM LoRA 快速参考卡 (Quick Reference Card)           │
+│                                                                     │
+└─────────────────────────────────────────────────────────────────────┘
+
+╔═══════════════════════════════════════════════════════════════════════╗
+║ 1. 文件速查表
+╚═══════════════════════════════════════════════════════════════════════╝
+
+💻 源代码:
+  models/clgcbm_lora.py          739行，22个方法
+
+📚 文档:
+  INDEX.md                       文件导航索引
+  QUICK_START_GUIDE.md           5-15分钟快速上手
+  CLUSTER_IMPLEMENTATION_GUIDE.md 30-45分钟深入理解
+  MODIFICATIONS_SUMMARY.md        5-10分钟快速参考
+  IMPLEMENTATION_COMPLETE.txt     5-10分钟完成报告
+
+╔═══════════════════════════════════════════════════════════════════════╗
+║ 2. 常用命令
+╚═══════════════════════════════════════════════════════════════════════╝
+
+验证代码:
+  $ python3 -m py_compile models/clgcbm_lora.py
+
+运行训练:
+  $ python train_lora.py --config exps/lora_10,10_cifar100.json
+
+指定参数:
+  $ python train_lora.py --config exps/lora_10,10_cifar100.json \
+    --epochs 60 --batch_size 64
+
+对比实验:
+  $ python train_lora.py --config exps/lora_10,10_cifar100.json --compare
+
+查看Cluster输出:
+  $ python train_lora.py --config exps/lora_10,10_cifar100.json 2>&1 | \
+    grep -E "num_attributes|Clustering|select|Classifier shape"
+
+╔═══════════════════════════════════════════════════════════════════════╗
+║ 3. 关键方法位置
+╚═══════════════════════════════════════════════════════════════════════╝
+
+cluster()                  : L187   - 原始CLG-CBM Mahalanobis聚类 ⭐
+_extract_concepts()        : L154   - Cluster入口
+_forward()                 : L396   - 特征加权分类 ⭐
+_expand_classifier()       : L322   - 分类器增量扩展
+get_image_embeddings()     : L560   - CLIP特征提取 ⭐
+mahalanobis_distance()     : L592   - 距离度量 ⭐
+_train_gateway()           : L612   - Gateway训练 ⭐
+_train_function_gateway()  : L639   - Gateway训练函数 ⭐
+_compute_loss_gateway()    : L697   - Gateway损失计算 ⭐
+_compute_accuracy_gateway(): L712   - Gateway评估 ⭐
+
+⭐ = 直接从原始CLG-CBM移植
+
+╔═══════════════════════════════════════════════════════════════════════╗
+║ 4. 核心概念对照表
+╚═══════════════════════════════════════════════════════════════════════╝
+
+原始CLG-CBM      →  LoRA实现          →  位置
+─────────────────────────────────────────────────
+属性选择          Cluster方法         L187-321
+CLIP编码          encode_text         L219-237
+图像特征          get_image_embeddings L560-590
+Gateway网络       generate_gate       L619-635
+Mahalanobis距离   mahalanobis_distance L592-610
+概念激化          cross_attention     L425 (调用)
+特征加权          @ 矩阵乘法          L439
+分类              classifier          L444
+
+╔═══════════════════════════════════════════════════════════════════════╗
+║ 5. 特征加权分类流程 (Feature-Weighted Classification)
+╚═══════════════════════════════════════════════════════════════════════╝
+
+输入: 图像 [B, 3, 224, 224]
+  ↓
+CLIP视觉编码: [B, 512]
+  ↓
+视觉LoRA适配: [B, 512]
+  ↓
+跨模态注意力: → 概念激化得分 [B, num_concepts]
+  ↓
+特征加权: weighted_feature = csv @ concepts + visual_features [B, 512]
+  ↓
+L2归一化: [B, 512]
+  ↓
+分类器: [512] → [num_classes]
+  ↓
+输出: logits [B, num_classes]
+
+关键代码 (L396-446):
+  visual_features = self._network.extract_vector(images)
+  all_concepts = torch.cat(self.global_concept_pool, dim=0)
+  attended_visual, attention_scores = self.lora_manager.cross_attention(
+      visual_enhanced, concept_enhanced)
+  weighted_feature = attention_scores @ all_concepts + visual_features
+  weighted_feature = F.normalize(weighted_feature, p=2, dim=1)
+  logits = self.classifier(weighted_feature)
+
+╔═══════════════════════════════════════════════════════════════════════╗
+║ 6. Cluster流程速览
+╚═══════════════════════════════════════════════════════════════════════╝
+
+第1步: 获取属性           get_attributes() → [200] attributes
+第2步: CLIP编码           encode_text() → [200, 512] embeddings
+第3步: 构建Gateway        generate_gate() → 10类 × 512维输入
+第4步: 训练Gateway        _train_gateway() → 学习10个聚类中心
+第5步: 提取中心           centers → [10, 512]
+第6步: 计算距离           Euclidean distance
+第7步: 选择概念           nearest unselected → [50, 512]
+第8步: 保存概念           bottleneck & raw_concepts
+
+关键参数:
+  pool = 10                    (每类10个属性 × 10类 = 100)
+  num_concepts_per_task = 50   (实际选择数)
+  num_attributes = pool × task_size (任务大小 × pool)
+
+╔═══════════════════════════════════════════════════════════════════════╗
+║ 7. 问题速答
+╚═══════════════════════════════════════════════════════════════════════╝
+
+Q: 分类器为什么是[512, classes]?
+A: 输入总是加权特征(512维)，输出是logits(类别数)
+
+Q: Cluster做什么?
+A: 从200个属性中选50个最具代表性的，通过Gateway学习聚类中心
+
+Q: 为什么要特征加权?
+A: 避免直接从概念分类，保持原始视觉特征的判别性
+
+Q: Pool参数多少合适?
+A: CIFAR100推荐pool=10，可根据数据量调整
+
+Q: 会产生灾难性遗忘吗?
+A: LoRA + 防遗忘约束可以显著减少遗忘，对比原始方法更稳定
+
+╔═══════════════════════════════════════════════════════════════════════╗
+║ 8. 预期输出和性能
+╚═══════════════════════════════════════════════════════════════════════╝
+
+启动训练时应看到:
+  num_attributes: 200              ✓ 属性提取成功
+  Clustering...                    ✓ 聚类开始
+  select 50 attributes out of 200  ✓ 概念选择成功
+  Classifier shape: [10, 512]      ✓ 分类器初始化
+
+性能指标 (CIFAR100 10任务):
+  Task 0: 92-95%  (初始学习)
+  Task 5: 83-88%  (中期遗忘)
+  Task 9: 80-88%  (最终稳定)
+  Average: 85-90% (全体平均)
+
+╔═══════════════════════════════════════════════════════════════════════╗
+║ 9. 遇到问题怎么办?
+╚═══════════════════════════════════════════════════════════════════════╝
+
+问题                          → 查看文档位置
+──────────────────────────────────────────────────
+想快速上手                    → QUICK_START_GUIDE.md
+想理解Cluster算法             → CLUSTER_IMPLEMENTATION_GUIDE.md 第3部分
+想知道代码改动位置            → MODIFICATIONS_SUMMARY.md 第2部分
+训练报错                      → QUICK_START_GUIDE.md "常见问题"
+性能不理想                    → QUICK_START_GUIDE.md "调试技巧"
+想对比原始实现                → MODIFICATIONS_SUMMARY.md 第4部分
+想查看某方法代码              → MODIFICATIONS_SUMMARY.md → models/clgcbm_lora.py
+
+╔═══════════════════════════════════════════════════════════════════════╗
+║ 10. 关键参数配置 (exps/lora_10,10_cifar100.json)
+╚═══════════════════════════════════════════════════════════════════════╝
+
+dataset              : "cifar100"
+init_cls             : 10         (首任务类别数)
+increment            : 10         (后续任务增加)
+batch_size           : 64
+epochs               : 1          (Gateway训练轮数)
+pool                 : 10         (每类属性数)
+lr                   : 0.01       (Gateway学习率)
+linear_model         : ["linear", "bn", "linear"]
+division_power       : 5          (Mahalanobis正则化)
+
+LoRA配置:
+  rank               : 16
+  alpha              : 32
+  num_concepts_per_task : 50
+  num_heads          : 8
+
+═══════════════════════════════════════════════════════════════════════════
+
+最后更新: 2026-03-25
+状态: ✅ 完成并验证

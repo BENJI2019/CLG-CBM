@@ -142,3 +142,595 @@
 2026-03-25 00:19:47,678 [clgcbm_lora.py] => Task 1, Epoch 0: Loss=2.3652, Acc=11.95%
 2026-03-25 00:20:36,700 [clgcbm_lora.py] => Task 1, Epoch 10: Loss=0.6102, Acc=41.90%
 2026-03-25 00:21:25,644 [clgcbm_lora.py] => Task 1, Epoch 20: Loss=0.3061, Acc=45.15%
+2026-03-25 00:29:49,153 [trainer.py] => config: exps/lora_10,10_cifar100.json
+2026-03-25 00:29:49,153 [trainer.py] => compare: False
+2026-03-25 00:29:49,153 [trainer.py] => device: [device(type='cuda', index=0)]
+2026-03-25 00:29:49,153 [trainer.py] => seed: 1993
+2026-03-25 00:29:49,153 [trainer.py] => epochs: 31
+2026-03-25 00:29:49,153 [trainer.py] => batch_size: 64
+2026-03-25 00:29:49,153 [trainer.py] => lora_rank: 16
+2026-03-25 00:29:49,153 [trainer.py] => lora_alpha: 32
+2026-03-25 00:29:49,153 [trainer.py] => anchor_lambda: 1.0
+2026-03-25 00:29:49,153 [trainer.py] => orthogonal_lambda: 0.1
+2026-03-25 00:29:49,154 [trainer.py] => dataset: cifar100
+2026-03-25 00:29:49,207 [trainer.py] => shuffle: True
+2026-03-25 00:29:49,207 [trainer.py] => init_cls: 10
+2026-03-25 00:29:49,207 [trainer.py] => increment: 10
+2026-03-25 00:29:49,207 [trainer.py] => sim: 1
+2026-03-25 00:29:49,207 [trainer.py] => lr: 0.01
+2026-03-25 00:29:49,207 [trainer.py] => FB_epoch: 61
+2026-03-25 00:29:49,207 [trainer.py] => FB_epoch_inc: 61
+2026-03-25 00:29:49,207 [trainer.py] => FB_lr_init: 0.001
+2026-03-25 00:29:49,207 [trainer.py] => FB_lr_inc: 0.001
+2026-03-25 00:29:49,207 [trainer.py] => pool: 10
+2026-03-25 00:29:49,207 [trainer.py] => sg_num: 1
+2026-03-25 00:29:49,207 [trainer.py] => milestones: [30, 40, 50]
+2026-03-25 00:29:49,207 [trainer.py] => prefix: lora-continual-CLIP-v2
+2026-03-25 00:29:49,207 [trainer.py] => model_name: lora_clgcbm
+2026-03-25 00:29:49,207 [trainer.py] => model_size: ViT-B/16
+2026-03-25 00:29:49,207 [trainer.py] => convnet_type: none
+2026-03-25 00:29:49,207 [trainer.py] => num_workers: 8
+2026-03-25 00:29:49,207 [trainer.py] => model_type: clip
+2026-03-25 00:29:49,207 [trainer.py] => division_power: 5
+2026-03-25 00:29:49,208 [trainer.py] => linear_model: ['linear', 'bn', 'linear']
+2026-03-25 00:29:49,208 [trainer.py] => score_model: ['bn', 'linear']
+2026-03-25 00:29:49,208 [trainer.py] => regularizer: mahalanobis
+2026-03-25 00:29:49,240 [trainer.py] => print_freq: 10
+2026-03-25 00:29:49,240 [trainer.py] => memory_size: 0
+2026-03-25 00:29:49,241 [trainer.py] => repeat: False
+2026-03-25 00:29:49,241 [trainer.py] => lora_config: {'rank': 16, 'alpha': 32, 'dropout': 0.1, 'visual_lora': True, 'text_lora': True, 'cross_attention': True, 'num_heads': 8, 'anchor_lambda': 1.0, 'orthogonal_lambda': 0.1, 'attention_temperature': 0.07, 'num_concepts_per_task': 50}
+2026-03-25 00:29:56,543 [data_manager.py] => [68, 56, 78, 8, 23, 84, 90, 65, 74, 76, 40, 89, 3, 92, 55, 9, 26, 80, 43, 38, 58, 70, 77, 1, 85, 19, 17, 50, 28, 53, 13, 81, 45, 82, 6, 59, 83, 16, 15, 44, 91, 41, 72, 60, 79, 52, 20, 10, 31, 54, 37, 95, 14, 71, 96, 98, 97, 2, 64, 66, 42, 22, 35, 86, 24, 34, 87, 21, 99, 0, 88, 27, 18, 94, 11, 12, 47, 25, 30, 46, 62, 69, 36, 61, 7, 63, 75, 5, 32, 4, 51, 48, 73, 93, 39, 67, 29, 49, 57, 33]
+2026-03-25 00:29:56,639 [clgcbm_lora.py] => Task 0: Learning classes 0-10
+2026-03-25 00:30:21,692 [trainer.py] => config: exps/lora_10,10_cifar100.json
+2026-03-25 00:30:21,692 [trainer.py] => compare: False
+2026-03-25 00:30:21,692 [trainer.py] => device: [device(type='cuda', index=0)]
+2026-03-25 00:30:21,692 [trainer.py] => seed: 1993
+2026-03-25 00:30:21,693 [trainer.py] => epochs: 31
+2026-03-25 00:30:21,693 [trainer.py] => batch_size: 64
+2026-03-25 00:30:21,693 [trainer.py] => lora_rank: 16
+2026-03-25 00:30:21,693 [trainer.py] => lora_alpha: 32
+2026-03-25 00:30:21,693 [trainer.py] => anchor_lambda: 1.0
+2026-03-25 00:30:21,740 [trainer.py] => orthogonal_lambda: 0.1
+2026-03-25 00:30:21,740 [trainer.py] => dataset: cifar100
+2026-03-25 00:30:21,741 [trainer.py] => shuffle: True
+2026-03-25 00:30:21,741 [trainer.py] => init_cls: 10
+2026-03-25 00:30:21,741 [trainer.py] => increment: 10
+2026-03-25 00:30:21,741 [trainer.py] => sim: 1
+2026-03-25 00:30:21,741 [trainer.py] => lr: 0.01
+2026-03-25 00:30:21,741 [trainer.py] => FB_epoch: 61
+2026-03-25 00:30:21,741 [trainer.py] => FB_epoch_inc: 61
+2026-03-25 00:30:21,741 [trainer.py] => FB_lr_init: 0.001
+2026-03-25 00:30:21,741 [trainer.py] => FB_lr_inc: 0.001
+2026-03-25 00:30:21,741 [trainer.py] => pool: 10
+2026-03-25 00:30:21,741 [trainer.py] => sg_num: 1
+2026-03-25 00:30:21,741 [trainer.py] => milestones: [30, 40, 50]
+2026-03-25 00:30:21,741 [trainer.py] => prefix: lora-continual-CLIP-v2
+2026-03-25 00:30:21,761 [trainer.py] => model_name: lora_clgcbm
+2026-03-25 00:30:21,761 [trainer.py] => model_size: ViT-B/16
+2026-03-25 00:30:21,761 [trainer.py] => convnet_type: none
+2026-03-25 00:30:21,761 [trainer.py] => num_workers: 8
+2026-03-25 00:30:21,761 [trainer.py] => model_type: clip
+2026-03-25 00:30:21,761 [trainer.py] => division_power: 5
+2026-03-25 00:30:21,761 [trainer.py] => linear_model: ['linear', 'bn', 'linear']
+2026-03-25 00:30:21,766 [trainer.py] => score_model: ['bn', 'linear']
+2026-03-25 00:30:21,766 [trainer.py] => regularizer: mahalanobis
+2026-03-25 00:30:21,766 [trainer.py] => print_freq: 10
+2026-03-25 00:30:21,766 [trainer.py] => memory_size: 0
+2026-03-25 00:30:21,766 [trainer.py] => repeat: False
+2026-03-25 00:30:21,766 [trainer.py] => lora_config: {'rank': 16, 'alpha': 32, 'dropout': 0.1, 'visual_lora': True, 'text_lora': True, 'cross_attention': True, 'num_heads': 8, 'anchor_lambda': 1.0, 'orthogonal_lambda': 0.1, 'attention_temperature': 0.07, 'num_concepts_per_task': 50}
+2026-03-25 00:30:28,903 [data_manager.py] => [68, 56, 78, 8, 23, 84, 90, 65, 74, 76, 40, 89, 3, 92, 55, 9, 26, 80, 43, 38, 58, 70, 77, 1, 85, 19, 17, 50, 28, 53, 13, 81, 45, 82, 6, 59, 83, 16, 15, 44, 91, 41, 72, 60, 79, 52, 20, 10, 31, 54, 37, 95, 14, 71, 96, 98, 97, 2, 64, 66, 42, 22, 35, 86, 24, 34, 87, 21, 99, 0, 88, 27, 18, 94, 11, 12, 47, 25, 30, 46, 62, 69, 36, 61, 7, 63, 75, 5, 32, 4, 51, 48, 73, 93, 39, 67, 29, 49, 57, 33]
+2026-03-25 00:30:29,000 [clgcbm_lora.py] => Task 0: Learning classes 0-10
+2026-03-25 00:30:35,246 [trainer.py] => config: exps/lora_10,10_cifar100.json
+2026-03-25 00:30:35,246 [trainer.py] => compare: False
+2026-03-25 00:30:35,246 [trainer.py] => device: [device(type='cuda', index=0)]
+2026-03-25 00:30:35,246 [trainer.py] => seed: 1993
+2026-03-25 00:30:35,246 [trainer.py] => epochs: 31
+2026-03-25 00:30:35,246 [trainer.py] => batch_size: 64
+2026-03-25 00:30:35,246 [trainer.py] => lora_rank: 16
+2026-03-25 00:30:35,246 [trainer.py] => lora_alpha: 32
+2026-03-25 00:30:35,246 [trainer.py] => anchor_lambda: 1.0
+2026-03-25 00:30:35,246 [trainer.py] => orthogonal_lambda: 0.1
+2026-03-25 00:30:35,246 [trainer.py] => dataset: cifar100
+2026-03-25 00:30:35,277 [trainer.py] => shuffle: True
+2026-03-25 00:30:35,277 [trainer.py] => init_cls: 10
+2026-03-25 00:30:35,277 [trainer.py] => increment: 10
+2026-03-25 00:30:35,278 [trainer.py] => sim: 1
+2026-03-25 00:30:35,278 [trainer.py] => lr: 0.01
+2026-03-25 00:30:35,278 [trainer.py] => FB_epoch: 61
+2026-03-25 00:30:35,278 [trainer.py] => FB_epoch_inc: 61
+2026-03-25 00:30:35,278 [trainer.py] => FB_lr_init: 0.001
+2026-03-25 00:30:35,278 [trainer.py] => FB_lr_inc: 0.001
+2026-03-25 00:30:35,278 [trainer.py] => pool: 10
+2026-03-25 00:30:35,278 [trainer.py] => sg_num: 1
+2026-03-25 00:30:35,328 [trainer.py] => milestones: [30, 40, 50]
+2026-03-25 00:30:35,328 [trainer.py] => prefix: lora-continual-CLIP-v2
+2026-03-25 00:30:35,328 [trainer.py] => model_name: lora_clgcbm
+2026-03-25 00:30:35,328 [trainer.py] => model_size: ViT-B/16
+2026-03-25 00:30:35,328 [trainer.py] => convnet_type: none
+2026-03-25 00:30:35,328 [trainer.py] => num_workers: 8
+2026-03-25 00:30:35,328 [trainer.py] => model_type: clip
+2026-03-25 00:30:35,329 [trainer.py] => division_power: 5
+2026-03-25 00:30:35,329 [trainer.py] => linear_model: ['linear', 'bn', 'linear']
+2026-03-25 00:30:35,329 [trainer.py] => score_model: ['bn', 'linear']
+2026-03-25 00:30:35,330 [trainer.py] => regularizer: mahalanobis
+2026-03-25 00:30:35,330 [trainer.py] => print_freq: 10
+2026-03-25 00:30:35,339 [trainer.py] => memory_size: 0
+2026-03-25 00:30:35,339 [trainer.py] => repeat: False
+2026-03-25 00:30:35,339 [trainer.py] => lora_config: {'rank': 16, 'alpha': 32, 'dropout': 0.1, 'visual_lora': True, 'text_lora': True, 'cross_attention': True, 'num_heads': 8, 'anchor_lambda': 1.0, 'orthogonal_lambda': 0.1, 'attention_temperature': 0.07, 'num_concepts_per_task': 50}
+2026-03-25 00:30:42,407 [data_manager.py] => [68, 56, 78, 8, 23, 84, 90, 65, 74, 76, 40, 89, 3, 92, 55, 9, 26, 80, 43, 38, 58, 70, 77, 1, 85, 19, 17, 50, 28, 53, 13, 81, 45, 82, 6, 59, 83, 16, 15, 44, 91, 41, 72, 60, 79, 52, 20, 10, 31, 54, 37, 95, 14, 71, 96, 98, 97, 2, 64, 66, 42, 22, 35, 86, 24, 34, 87, 21, 99, 0, 88, 27, 18, 94, 11, 12, 47, 25, 30, 46, 62, 69, 36, 61, 7, 63, 75, 5, 32, 4, 51, 48, 73, 93, 39, 67, 29, 49, 57, 33]
+2026-03-25 00:30:42,504 [clgcbm_lora.py] => Task 0: Learning classes 0-10
+2026-03-25 00:32:31,306 [trainer.py] => config: exps/lora_10,10_cifar100.json
+2026-03-25 00:32:31,306 [trainer.py] => compare: False
+2026-03-25 00:32:31,306 [trainer.py] => device: [device(type='cuda', index=0)]
+2026-03-25 00:32:31,306 [trainer.py] => seed: 1993
+2026-03-25 00:32:31,306 [trainer.py] => epochs: 31
+2026-03-25 00:32:31,306 [trainer.py] => batch_size: 64
+2026-03-25 00:32:31,306 [trainer.py] => lora_rank: 16
+2026-03-25 00:32:31,306 [trainer.py] => lora_alpha: 32
+2026-03-25 00:32:31,306 [trainer.py] => anchor_lambda: 1.0
+2026-03-25 00:32:31,306 [trainer.py] => orthogonal_lambda: 0.1
+2026-03-25 00:32:31,328 [trainer.py] => dataset: cifar100
+2026-03-25 00:32:31,328 [trainer.py] => shuffle: True
+2026-03-25 00:32:31,328 [trainer.py] => init_cls: 10
+2026-03-25 00:32:31,328 [trainer.py] => increment: 10
+2026-03-25 00:32:31,328 [trainer.py] => sim: 1
+2026-03-25 00:32:31,328 [trainer.py] => lr: 0.01
+2026-03-25 00:32:31,329 [trainer.py] => FB_epoch: 61
+2026-03-25 00:32:31,329 [trainer.py] => FB_epoch_inc: 61
+2026-03-25 00:32:31,329 [trainer.py] => FB_lr_init: 0.001
+2026-03-25 00:32:31,329 [trainer.py] => FB_lr_inc: 0.001
+2026-03-25 00:32:31,329 [trainer.py] => pool: 10
+2026-03-25 00:32:31,329 [trainer.py] => sg_num: 1
+2026-03-25 00:32:31,329 [trainer.py] => milestones: [30, 40, 50]
+2026-03-25 00:32:31,329 [trainer.py] => prefix: lora-continual-CLIP-v2
+2026-03-25 00:32:31,329 [trainer.py] => model_name: lora_clgcbm
+2026-03-25 00:32:31,329 [trainer.py] => model_size: ViT-B/16
+2026-03-25 00:32:31,329 [trainer.py] => convnet_type: none
+2026-03-25 00:32:31,329 [trainer.py] => num_workers: 8
+2026-03-25 00:32:31,329 [trainer.py] => model_type: clip
+2026-03-25 00:32:31,329 [trainer.py] => division_power: 5
+2026-03-25 00:32:31,329 [trainer.py] => linear_model: ['linear', 'bn', 'linear']
+2026-03-25 00:32:31,329 [trainer.py] => score_model: ['bn', 'linear']
+2026-03-25 00:32:31,329 [trainer.py] => regularizer: mahalanobis
+2026-03-25 00:32:31,329 [trainer.py] => print_freq: 10
+2026-03-25 00:32:31,377 [trainer.py] => memory_size: 0
+2026-03-25 00:32:31,377 [trainer.py] => repeat: False
+2026-03-25 00:32:31,377 [trainer.py] => lora_config: {'rank': 16, 'alpha': 32, 'dropout': 0.1, 'visual_lora': True, 'text_lora': True, 'cross_attention': True, 'num_heads': 8, 'anchor_lambda': 1.0, 'orthogonal_lambda': 0.1, 'attention_temperature': 0.07, 'num_concepts_per_task': 50}
+2026-03-25 00:32:38,476 [data_manager.py] => [68, 56, 78, 8, 23, 84, 90, 65, 74, 76, 40, 89, 3, 92, 55, 9, 26, 80, 43, 38, 58, 70, 77, 1, 85, 19, 17, 50, 28, 53, 13, 81, 45, 82, 6, 59, 83, 16, 15, 44, 91, 41, 72, 60, 79, 52, 20, 10, 31, 54, 37, 95, 14, 71, 96, 98, 97, 2, 64, 66, 42, 22, 35, 86, 24, 34, 87, 21, 99, 0, 88, 27, 18, 94, 11, 12, 47, 25, 30, 46, 62, 69, 36, 61, 7, 63, 75, 5, 32, 4, 51, 48, 73, 93, 39, 67, 29, 49, 57, 33]
+2026-03-25 00:32:38,574 [clgcbm_lora.py] => Task 0: Learning classes 0-10
+2026-03-25 00:32:45,243 [clgcbm_lora.py] => Task 0: Selected 50 concepts from 726 total concepts
+2026-03-25 00:32:52,405 [clgcbm_lora.py] => Task 0, Epoch 0: Loss=2.1590, Acc=22.50%
+2026-03-25 00:33:59,856 [trainer.py] => config: exps/lora_10,10_cifar100.json
+2026-03-25 00:33:59,856 [trainer.py] => compare: False
+2026-03-25 00:33:59,856 [trainer.py] => device: [device(type='cuda', index=0)]
+2026-03-25 00:33:59,856 [trainer.py] => seed: 1993
+2026-03-25 00:33:59,856 [trainer.py] => epochs: 31
+2026-03-25 00:33:59,856 [trainer.py] => batch_size: 64
+2026-03-25 00:33:59,856 [trainer.py] => lora_rank: 16
+2026-03-25 00:33:59,856 [trainer.py] => lora_alpha: 32
+2026-03-25 00:33:59,856 [trainer.py] => anchor_lambda: 1.0
+2026-03-25 00:33:59,856 [trainer.py] => orthogonal_lambda: 0.1
+2026-03-25 00:33:59,890 [trainer.py] => dataset: cifar100
+2026-03-25 00:33:59,890 [trainer.py] => shuffle: True
+2026-03-25 00:33:59,890 [trainer.py] => init_cls: 10
+2026-03-25 00:33:59,890 [trainer.py] => increment: 10
+2026-03-25 00:33:59,890 [trainer.py] => sim: 1
+2026-03-25 00:33:59,890 [trainer.py] => lr: 0.01
+2026-03-25 00:33:59,890 [trainer.py] => FB_epoch: 61
+2026-03-25 00:33:59,891 [trainer.py] => FB_epoch_inc: 61
+2026-03-25 00:33:59,891 [trainer.py] => FB_lr_init: 0.001
+2026-03-25 00:33:59,891 [trainer.py] => FB_lr_inc: 0.001
+2026-03-25 00:33:59,891 [trainer.py] => pool: 10
+2026-03-25 00:33:59,891 [trainer.py] => sg_num: 1
+2026-03-25 00:33:59,891 [trainer.py] => milestones: [30, 40, 50]
+2026-03-25 00:33:59,891 [trainer.py] => prefix: lora-continual-CLIP-v2
+2026-03-25 00:33:59,891 [trainer.py] => model_name: lora_clgcbm
+2026-03-25 00:33:59,891 [trainer.py] => model_size: ViT-B/16
+2026-03-25 00:33:59,891 [trainer.py] => convnet_type: none
+2026-03-25 00:33:59,891 [trainer.py] => num_workers: 8
+2026-03-25 00:33:59,891 [trainer.py] => model_type: clip
+2026-03-25 00:33:59,891 [trainer.py] => division_power: 5
+2026-03-25 00:33:59,957 [trainer.py] => linear_model: ['linear', 'bn', 'linear']
+2026-03-25 00:33:59,957 [trainer.py] => score_model: ['bn', 'linear']
+2026-03-25 00:33:59,957 [trainer.py] => regularizer: mahalanobis
+2026-03-25 00:33:59,957 [trainer.py] => print_freq: 10
+2026-03-25 00:33:59,957 [trainer.py] => memory_size: 0
+2026-03-25 00:33:59,957 [trainer.py] => repeat: False
+2026-03-25 00:33:59,957 [trainer.py] => lora_config: {'rank': 16, 'alpha': 32, 'dropout': 0.1, 'visual_lora': True, 'text_lora': True, 'cross_attention': True, 'num_heads': 8, 'anchor_lambda': 1.0, 'orthogonal_lambda': 0.1, 'attention_temperature': 0.07, 'num_concepts_per_task': 50}
+2026-03-25 00:34:06,993 [data_manager.py] => [68, 56, 78, 8, 23, 84, 90, 65, 74, 76, 40, 89, 3, 92, 55, 9, 26, 80, 43, 38, 58, 70, 77, 1, 85, 19, 17, 50, 28, 53, 13, 81, 45, 82, 6, 59, 83, 16, 15, 44, 91, 41, 72, 60, 79, 52, 20, 10, 31, 54, 37, 95, 14, 71, 96, 98, 97, 2, 64, 66, 42, 22, 35, 86, 24, 34, 87, 21, 99, 0, 88, 27, 18, 94, 11, 12, 47, 25, 30, 46, 62, 69, 36, 61, 7, 63, 75, 5, 32, 4, 51, 48, 73, 93, 39, 67, 29, 49, 57, 33]
+2026-03-25 00:34:07,092 [clgcbm_lora.py] => Task 0: Learning classes 0-10
+2026-03-25 00:34:13,953 [clgcbm_lora.py] => Task 0: Selected 50 concepts from 726 total concepts
+2026-03-25 00:34:21,192 [clgcbm_lora.py] => Task 0, Epoch 0: Loss=2.1590, Acc=22.50%
+2026-03-25 00:35:08,979 [clgcbm_lora.py] => Task 0, Epoch 10: Loss=0.9624, Acc=58.90%
+2026-03-25 00:35:56,534 [clgcbm_lora.py] => Task 0, Epoch 20: Loss=0.5208, Acc=78.00%
+2026-03-25 10:03:49,670 [trainer.py] => config: exps/lora_10,10_cifar100.json
+2026-03-25 10:03:49,670 [trainer.py] => compare: False
+2026-03-25 10:03:49,670 [trainer.py] => device: [device(type='cuda', index=0)]
+2026-03-25 10:03:49,670 [trainer.py] => seed: 1993
+2026-03-25 10:03:49,670 [trainer.py] => epochs: 31
+2026-03-25 10:03:49,670 [trainer.py] => batch_size: 64
+2026-03-25 10:03:49,670 [trainer.py] => lora_rank: 16
+2026-03-25 10:03:49,670 [trainer.py] => lora_alpha: 32
+2026-03-25 10:03:49,670 [trainer.py] => anchor_lambda: 1.0
+2026-03-25 10:03:49,670 [trainer.py] => orthogonal_lambda: 0.1
+2026-03-25 10:03:49,670 [trainer.py] => dataset: cifar100
+2026-03-25 10:03:49,670 [trainer.py] => shuffle: True
+2026-03-25 10:03:49,670 [trainer.py] => init_cls: 10
+2026-03-25 10:03:49,670 [trainer.py] => increment: 10
+2026-03-25 10:03:49,670 [trainer.py] => sim: 1
+2026-03-25 10:03:49,703 [trainer.py] => lr: 0.01
+2026-03-25 10:03:49,703 [trainer.py] => FB_epoch: 61
+2026-03-25 10:03:49,703 [trainer.py] => FB_epoch_inc: 61
+2026-03-25 10:03:49,703 [trainer.py] => FB_lr_init: 0.001
+2026-03-25 10:03:49,703 [trainer.py] => FB_lr_inc: 0.001
+2026-03-25 10:03:49,703 [trainer.py] => pool: 10
+2026-03-25 10:03:49,703 [trainer.py] => sg_num: 1
+2026-03-25 10:03:49,703 [trainer.py] => milestones: [30, 40, 50]
+2026-03-25 10:03:49,703 [trainer.py] => prefix: lora-continual-CLIP-v2
+2026-03-25 10:03:49,703 [trainer.py] => model_name: lora_clgcbm
+2026-03-25 10:03:49,703 [trainer.py] => model_size: ViT-B/16
+2026-03-25 10:03:49,703 [trainer.py] => convnet_type: none
+2026-03-25 10:03:49,703 [trainer.py] => num_workers: 8
+2026-03-25 10:03:49,703 [trainer.py] => model_type: clip
+2026-03-25 10:03:49,703 [trainer.py] => division_power: 5
+2026-03-25 10:03:49,703 [trainer.py] => linear_model: ['linear', 'bn', 'linear']
+2026-03-25 10:03:49,703 [trainer.py] => score_model: ['bn', 'linear']
+2026-03-25 10:03:49,703 [trainer.py] => regularizer: mahalanobis
+2026-03-25 10:03:49,718 [trainer.py] => print_freq: 10
+2026-03-25 10:03:49,718 [trainer.py] => memory_size: 0
+2026-03-25 10:03:49,718 [trainer.py] => repeat: False
+2026-03-25 10:03:49,719 [trainer.py] => lora_config: {'rank': 16, 'alpha': 32, 'dropout': 0.1, 'visual_lora': True, 'text_lora': True, 'cross_attention': True, 'num_heads': 8, 'anchor_lambda': 1.0, 'orthogonal_lambda': 0.1, 'attention_temperature': 0.07, 'num_concepts_per_task': 50}
+2026-03-25 10:03:57,433 [data_manager.py] => [68, 56, 78, 8, 23, 84, 90, 65, 74, 76, 40, 89, 3, 92, 55, 9, 26, 80, 43, 38, 58, 70, 77, 1, 85, 19, 17, 50, 28, 53, 13, 81, 45, 82, 6, 59, 83, 16, 15, 44, 91, 41, 72, 60, 79, 52, 20, 10, 31, 54, 37, 95, 14, 71, 96, 98, 97, 2, 64, 66, 42, 22, 35, 86, 24, 34, 87, 21, 99, 0, 88, 27, 18, 94, 11, 12, 47, 25, 30, 46, 62, 69, 36, 61, 7, 63, 75, 5, 32, 4, 51, 48, 73, 93, 39, 67, 29, 49, 57, 33]
+2026-03-25 10:03:57,530 [clgcbm_lora.py] => Task 0: Learning classes 0-10
+2026-03-25 10:04:04,154 [clgcbm_lora.py] => Task 0: Selected 50 concepts from 726 total concepts
+2026-03-25 10:04:11,324 [clgcbm_lora.py] => Task 0, Epoch 0: Loss=2.1590, Acc=22.50%
+2026-03-25 10:05:00,033 [clgcbm_lora.py] => Task 0, Epoch 10: Loss=0.9624, Acc=58.90%
+2026-03-25 10:05:48,374 [clgcbm_lora.py] => Task 0, Epoch 20: Loss=0.5208, Acc=78.00%
+2026-03-25 10:06:36,982 [clgcbm_lora.py] => Task 0, Epoch 30: Loss=0.1741, Acc=93.80%
+2026-03-25 10:06:38,369 [trainer.py] => No NME accuracy.
+2026-03-25 10:06:38,369 [trainer.py] => CNN: {'total': 93.8, '00-09': 93.8, 'old': 93.8, 'new': 93.8}
+2026-03-25 10:06:38,369 [trainer.py] => CNN top1 curve: [93.8]
+2026-03-25 10:06:38,369 [trainer.py] => CNN top5 curve: [93.8]
+
+2026-03-25 10:06:38,369 [trainer.py] => Average Accuracy (CNN): 93.8
+2026-03-25 10:06:38,369 [clgcbm_lora.py] => Task 1: Learning classes 10-20
+2026-03-25 10:06:44,046 [clgcbm_lora.py] => Task 1: Selected 50 concepts from 717 total concepts
+2026-03-25 10:06:50,981 [clgcbm_lora.py] => Task 1, Epoch 0: Loss=2.3669, Acc=13.50%
+2026-03-25 10:07:41,064 [clgcbm_lora.py] => Task 1, Epoch 10: Loss=0.7367, Acc=38.05%
+2026-03-25 10:08:31,012 [clgcbm_lora.py] => Task 1, Epoch 20: Loss=0.2807, Acc=44.85%
+2026-03-25 10:09:21,011 [clgcbm_lora.py] => Task 1, Epoch 30: Loss=0.1855, Acc=46.05%
+2026-03-25 10:09:23,182 [trainer.py] => No NME accuracy.
+2026-03-25 10:09:23,183 [trainer.py] => CNN: {'total': 46.05, '00-09': 46.05, '10-19': 46.05, 'old': 46.05, 'new': 46.05}
+2026-03-25 10:09:23,183 [trainer.py] => CNN top1 curve: [93.8, 46.05]
+2026-03-25 10:09:23,183 [trainer.py] => CNN top5 curve: [93.8, 46.05]
+
+2026-03-25 10:09:23,183 [trainer.py] => Average Accuracy (CNN): 69.925
+2026-03-25 10:09:23,183 [clgcbm_lora.py] => Task 2: Learning classes 20-30
+2026-03-25 10:09:28,787 [clgcbm_lora.py] => Task 2: Selected 50 concepts from 720 total concepts
+2026-03-25 10:09:36,639 [clgcbm_lora.py] => Task 2, Epoch 0: Loss=2.5039, Acc=10.90%
+2026-03-25 10:24:19,255 [trainer.py] => config: exps/lora_10,10_cifar100.json
+2026-03-25 10:24:19,255 [trainer.py] => compare: False
+2026-03-25 10:24:19,255 [trainer.py] => device: [device(type='cuda', index=0)]
+2026-03-25 10:24:19,255 [trainer.py] => seed: 1993
+2026-03-25 10:24:19,255 [trainer.py] => epochs: 1
+2026-03-25 10:24:19,255 [trainer.py] => batch_size: 64
+2026-03-25 10:24:19,255 [trainer.py] => lora_rank: 16
+2026-03-25 10:24:19,255 [trainer.py] => lora_alpha: 32
+2026-03-25 10:24:19,255 [trainer.py] => anchor_lambda: 1.0
+2026-03-25 10:24:19,255 [trainer.py] => orthogonal_lambda: 0.1
+2026-03-25 10:24:19,278 [trainer.py] => dataset: cifar100
+2026-03-25 10:24:19,278 [trainer.py] => shuffle: True
+2026-03-25 10:24:19,278 [trainer.py] => init_cls: 10
+2026-03-25 10:24:19,278 [trainer.py] => increment: 10
+2026-03-25 10:24:19,278 [trainer.py] => sim: 1
+2026-03-25 10:24:19,278 [trainer.py] => lr: 0.01
+2026-03-25 10:24:19,278 [trainer.py] => FB_epoch: 61
+2026-03-25 10:24:19,278 [trainer.py] => FB_epoch_inc: 61
+2026-03-25 10:24:19,278 [trainer.py] => FB_lr_init: 0.001
+2026-03-25 10:24:19,278 [trainer.py] => FB_lr_inc: 0.001
+2026-03-25 10:24:19,278 [trainer.py] => pool: 10
+2026-03-25 10:24:19,278 [trainer.py] => sg_num: 1
+2026-03-25 10:24:19,278 [trainer.py] => milestones: [30, 40, 50]
+2026-03-25 10:24:19,278 [trainer.py] => prefix: lora-continual-CLIP-v2
+2026-03-25 10:24:19,278 [trainer.py] => model_name: lora_clgcbm
+2026-03-25 10:24:19,278 [trainer.py] => model_size: ViT-B/16
+2026-03-25 10:24:19,278 [trainer.py] => convnet_type: none
+2026-03-25 10:24:19,278 [trainer.py] => num_workers: 8
+2026-03-25 10:24:19,280 [trainer.py] => model_type: clip
+2026-03-25 10:24:19,280 [trainer.py] => division_power: 5
+2026-03-25 10:24:19,280 [trainer.py] => linear_model: ['linear', 'bn', 'linear']
+2026-03-25 10:24:19,280 [trainer.py] => score_model: ['bn', 'linear']
+2026-03-25 10:24:19,280 [trainer.py] => regularizer: mahalanobis
+2026-03-25 10:24:19,280 [trainer.py] => print_freq: 10
+2026-03-25 10:24:19,280 [trainer.py] => memory_size: 0
+2026-03-25 10:24:19,280 [trainer.py] => repeat: False
+2026-03-25 10:24:19,280 [trainer.py] => lora_config: {'rank': 16, 'alpha': 32, 'dropout': 0.1, 'visual_lora': True, 'text_lora': True, 'cross_attention': True, 'num_heads': 8, 'anchor_lambda': 1.0, 'orthogonal_lambda': 0.1, 'attention_temperature': 0.07, 'num_concepts_per_task': 50}
+2026-03-25 10:24:26,807 [data_manager.py] => [68, 56, 78, 8, 23, 84, 90, 65, 74, 76, 40, 89, 3, 92, 55, 9, 26, 80, 43, 38, 58, 70, 77, 1, 85, 19, 17, 50, 28, 53, 13, 81, 45, 82, 6, 59, 83, 16, 15, 44, 91, 41, 72, 60, 79, 52, 20, 10, 31, 54, 37, 95, 14, 71, 96, 98, 97, 2, 64, 66, 42, 22, 35, 86, 24, 34, 87, 21, 99, 0, 88, 27, 18, 94, 11, 12, 47, 25, 30, 46, 62, 69, 36, 61, 7, 63, 75, 5, 32, 4, 51, 48, 73, 93, 39, 67, 29, 49, 57, 33]
+2026-03-25 10:24:26,904 [clgcbm_lora.py] => Task 0: Learning classes 0-10
+2026-03-25 10:24:33,547 [clgcbm_lora.py] => Task 0: Selected 50 concepts from 726 total concepts
+2026-03-25 10:24:40,489 [clgcbm_lora.py] => Task 0, Epoch 0: Loss=2.1590, Acc=22.50%
+2026-03-25 10:24:41,745 [trainer.py] => No NME accuracy.
+2026-03-25 10:24:41,745 [trainer.py] => CNN: {'total': 22.5, '00-09': 22.5, 'old': 22.5, 'new': 22.5}
+2026-03-25 10:24:41,745 [trainer.py] => CNN top1 curve: [22.5]
+2026-03-25 10:24:41,745 [trainer.py] => CNN top5 curve: [22.5]
+
+2026-03-25 10:24:41,747 [trainer.py] => Average Accuracy (CNN): 22.5
+2026-03-25 10:24:41,748 [clgcbm_lora.py] => Task 1: Learning classes 10-20
+2026-03-25 10:24:47,231 [clgcbm_lora.py] => Task 1: Selected 50 concepts from 717 total concepts
+2026-03-25 10:24:54,281 [clgcbm_lora.py] => Task 1, Epoch 0: Loss=2.5162, Acc=14.50%
+2026-03-25 10:41:18,465 [trainer.py] => config: exps/lora_10,10_cifar100.json
+2026-03-25 10:41:18,465 [trainer.py] => compare: False
+2026-03-25 10:41:18,465 [trainer.py] => device: [device(type='cuda', index=0)]
+2026-03-25 10:41:18,465 [trainer.py] => seed: 1993
+2026-03-25 10:41:18,465 [trainer.py] => epochs: 1
+2026-03-25 10:41:18,465 [trainer.py] => batch_size: 64
+2026-03-25 10:41:18,465 [trainer.py] => lora_rank: 16
+2026-03-25 10:41:18,465 [trainer.py] => lora_alpha: 32
+2026-03-25 10:41:18,465 [trainer.py] => anchor_lambda: 1.0
+2026-03-25 10:41:18,465 [trainer.py] => orthogonal_lambda: 0.1
+2026-03-25 10:41:18,465 [trainer.py] => dataset: cifar100
+2026-03-25 10:41:18,489 [trainer.py] => shuffle: True
+2026-03-25 10:41:18,489 [trainer.py] => init_cls: 10
+2026-03-25 10:41:18,489 [trainer.py] => increment: 10
+2026-03-25 10:41:18,489 [trainer.py] => sim: 1
+2026-03-25 10:41:18,489 [trainer.py] => lr: 0.01
+2026-03-25 10:41:18,489 [trainer.py] => FB_epoch: 61
+2026-03-25 10:41:18,489 [trainer.py] => FB_epoch_inc: 61
+2026-03-25 10:41:18,489 [trainer.py] => FB_lr_init: 0.001
+2026-03-25 10:41:18,489 [trainer.py] => FB_lr_inc: 0.001
+2026-03-25 10:41:18,489 [trainer.py] => pool: 10
+2026-03-25 10:41:18,489 [trainer.py] => sg_num: 1
+2026-03-25 10:41:18,489 [trainer.py] => milestones: [30, 40, 50]
+2026-03-25 10:41:18,489 [trainer.py] => prefix: lora-continual-CLIP-v2
+2026-03-25 10:41:18,489 [trainer.py] => model_name: lora_clgcbm
+2026-03-25 10:41:18,489 [trainer.py] => model_size: ViT-B/16
+2026-03-25 10:41:18,489 [trainer.py] => convnet_type: none
+2026-03-25 10:41:18,489 [trainer.py] => num_workers: 8
+2026-03-25 10:41:18,489 [trainer.py] => model_type: clip
+2026-03-25 10:41:18,489 [trainer.py] => division_power: 5
+2026-03-25 10:41:18,489 [trainer.py] => linear_model: ['linear', 'bn', 'linear']
+2026-03-25 10:41:18,489 [trainer.py] => score_model: ['bn', 'linear']
+2026-03-25 10:41:18,489 [trainer.py] => regularizer: mahalanobis
+2026-03-25 10:41:18,490 [trainer.py] => print_freq: 10
+2026-03-25 10:41:18,490 [trainer.py] => memory_size: 0
+2026-03-25 10:41:18,504 [trainer.py] => repeat: False
+2026-03-25 10:41:18,504 [trainer.py] => lora_config: {'rank': 16, 'alpha': 32, 'dropout': 0.1, 'visual_lora': True, 'text_lora': True, 'cross_attention': True, 'num_heads': 8, 'anchor_lambda': 1.0, 'orthogonal_lambda': 0.1, 'attention_temperature': 0.07, 'num_concepts_per_task': 50}
+2026-03-25 10:41:25,620 [data_manager.py] => [68, 56, 78, 8, 23, 84, 90, 65, 74, 76, 40, 89, 3, 92, 55, 9, 26, 80, 43, 38, 58, 70, 77, 1, 85, 19, 17, 50, 28, 53, 13, 81, 45, 82, 6, 59, 83, 16, 15, 44, 91, 41, 72, 60, 79, 52, 20, 10, 31, 54, 37, 95, 14, 71, 96, 98, 97, 2, 64, 66, 42, 22, 35, 86, 24, 34, 87, 21, 99, 0, 88, 27, 18, 94, 11, 12, 47, 25, 30, 46, 62, 69, 36, 61, 7, 63, 75, 5, 32, 4, 51, 48, 73, 93, 39, 67, 29, 49, 57, 33]
+2026-03-25 10:41:25,716 [clgcbm_lora.py] => Task 0: Learning classes 0-10
+2026-03-25 10:41:32,188 [clgcbm_lora.py] => Task 0: Selected 50 concepts from 726 total concepts
+2026-03-25 10:41:39,393 [clgcbm_lora.py] => Task 0, Epoch 0: Loss=1.5547, Acc=93.50%
+2026-03-25 10:41:40,734 [trainer.py] => No NME accuracy.
+2026-03-25 10:41:40,735 [trainer.py] => CNN: {'total': 93.5, '00-09': 93.5, 'old': 93.5, 'new': 93.5}
+2026-03-25 10:41:40,735 [trainer.py] => CNN top1 curve: [93.5]
+2026-03-25 10:41:40,735 [trainer.py] => CNN top5 curve: [93.5]
+
+2026-03-25 10:41:40,736 [trainer.py] => Average Accuracy (CNN): 93.5
+2026-03-25 10:41:40,737 [clgcbm_lora.py] => Task 1: Learning classes 10-20
+2026-03-25 10:41:46,230 [clgcbm_lora.py] => Task 1: Selected 50 concepts from 717 total concepts
+2026-03-25 10:41:53,173 [clgcbm_lora.py] => Task 1, Epoch 0: Loss=1.7369, Acc=43.15%
+2026-03-25 10:41:55,232 [trainer.py] => No NME accuracy.
+2026-03-25 10:41:55,232 [trainer.py] => CNN: {'total': 43.15, '00-09': 43.15, '10-19': 43.15, 'old': 43.15, 'new': 43.15}
+2026-03-25 10:41:55,232 [trainer.py] => CNN top1 curve: [93.5, 43.15]
+2026-03-25 10:41:55,232 [trainer.py] => CNN top5 curve: [93.5, 43.15]
+
+2026-03-25 10:41:55,232 [trainer.py] => Average Accuracy (CNN): 68.325
+2026-03-25 10:41:55,235 [clgcbm_lora.py] => Task 2: Learning classes 20-30
+2026-03-25 10:42:00,759 [clgcbm_lora.py] => Task 2: Selected 50 concepts from 720 total concepts
+2026-03-25 10:42:08,452 [clgcbm_lora.py] => Task 2, Epoch 0: Loss=1.7557, Acc=31.83%
+2026-03-25 10:42:11,289 [trainer.py] => No NME accuracy.
+2026-03-25 10:42:11,289 [trainer.py] => CNN: {'total': 31.833333333333332, '00-09': 31.833333333333332, '10-19': 31.833333333333332, 'old': 31.833333333333332, 'new': 31.833333333333332}
+2026-03-25 10:42:11,289 [trainer.py] => CNN top1 curve: [93.5, 43.15, 31.833333333333332]
+2026-03-25 10:42:11,289 [trainer.py] => CNN top5 curve: [93.5, 43.15, 31.833333333333332]
+
+2026-03-25 10:42:11,289 [trainer.py] => Average Accuracy (CNN): 56.16111111111112
+2026-03-25 10:42:11,289 [clgcbm_lora.py] => Task 3: Learning classes 30-40
+2026-03-25 10:42:16,701 [clgcbm_lora.py] => Task 3: Selected 50 concepts from 697 total concepts
+2026-03-25 10:42:25,564 [clgcbm_lora.py] => Task 3, Epoch 0: Loss=1.9616, Acc=22.30%
+2026-03-25 10:42:29,522 [trainer.py] => No NME accuracy.
+2026-03-25 10:42:29,522 [trainer.py] => CNN: {'total': 22.3, '00-09': 22.3, '10-19': 22.3, 'old': 22.3, 'new': 22.3}
+2026-03-25 10:42:29,522 [trainer.py] => CNN top1 curve: [93.5, 43.15, 31.833333333333332, 22.3]
+2026-03-25 10:42:29,522 [trainer.py] => CNN top5 curve: [93.5, 43.15, 31.833333333333332, 22.3]
+
+2026-03-25 10:42:29,524 [trainer.py] => Average Accuracy (CNN): 47.69583333333334
+2026-03-25 10:42:29,525 [clgcbm_lora.py] => Task 4: Learning classes 40-50
+2026-03-25 10:42:35,681 [clgcbm_lora.py] => Task 4: Selected 50 concepts from 760 total concepts
+2026-03-25 10:42:45,686 [clgcbm_lora.py] => Task 4, Epoch 0: Loss=1.9136, Acc=18.58%
+2026-03-25 10:42:50,529 [trainer.py] => No NME accuracy.
+2026-03-25 10:42:50,529 [trainer.py] => CNN: {'total': 18.58, '00-09': 18.58, '10-19': 18.58, 'old': 18.58, 'new': 18.58}
+2026-03-25 10:42:50,529 [trainer.py] => CNN top1 curve: [93.5, 43.15, 31.833333333333332, 22.3, 18.58]
+2026-03-25 10:42:50,530 [trainer.py] => CNN top5 curve: [93.5, 43.15, 31.833333333333332, 22.3, 18.58]
+
+2026-03-25 10:42:50,530 [trainer.py] => Average Accuracy (CNN): 41.87266666666667
+2026-03-25 10:42:50,530 [clgcbm_lora.py] => Task 5: Learning classes 50-60
+2026-03-25 10:42:56,835 [clgcbm_lora.py] => Task 5: Selected 50 concepts from 781 total concepts
+2026-03-25 10:43:07,997 [clgcbm_lora.py] => Task 5, Epoch 0: Loss=2.0523, Acc=14.78%
+2026-03-25 10:43:13,316 [trainer.py] => No NME accuracy.
+2026-03-25 10:43:13,317 [trainer.py] => CNN: {'total': 14.783333333333333, '00-09': 14.783333333333333, '10-19': 14.783333333333333, 'old': 14.783333333333333, 'new': 14.783333333333333}
+2026-03-25 10:43:13,317 [trainer.py] => CNN top1 curve: [93.5, 43.15, 31.833333333333332, 22.3, 18.58, 14.783333333333333]
+2026-03-25 10:43:13,317 [trainer.py] => CNN top5 curve: [93.5, 43.15, 31.833333333333332, 22.3, 18.58, 14.783333333333333]
+
+2026-03-25 10:43:13,317 [trainer.py] => Average Accuracy (CNN): 37.35777777777778
+2026-03-25 10:43:13,319 [clgcbm_lora.py] => Task 6: Learning classes 60-70
+2026-03-25 10:43:19,160 [clgcbm_lora.py] => Task 6: Selected 50 concepts from 723 total concepts
+2026-03-25 10:46:05,240 [trainer.py] => config: exps/lora_10,10_cifar100.json
+2026-03-25 10:46:05,240 [trainer.py] => compare: False
+2026-03-25 10:46:05,240 [trainer.py] => device: [device(type='cuda', index=0)]
+2026-03-25 10:46:05,240 [trainer.py] => seed: 1993
+2026-03-25 10:46:05,240 [trainer.py] => epochs: 1
+2026-03-25 10:46:05,240 [trainer.py] => batch_size: 64
+2026-03-25 10:46:05,240 [trainer.py] => lora_rank: 16
+2026-03-25 10:46:05,240 [trainer.py] => lora_alpha: 32
+2026-03-25 10:46:05,240 [trainer.py] => anchor_lambda: 1.0
+2026-03-25 10:46:05,240 [trainer.py] => orthogonal_lambda: 0.1
+2026-03-25 10:46:05,262 [trainer.py] => dataset: cifar100
+2026-03-25 10:46:05,262 [trainer.py] => shuffle: True
+2026-03-25 10:46:05,262 [trainer.py] => init_cls: 10
+2026-03-25 10:46:05,262 [trainer.py] => increment: 10
+2026-03-25 10:46:05,262 [trainer.py] => sim: 1
+2026-03-25 10:46:05,262 [trainer.py] => lr: 0.01
+2026-03-25 10:46:05,262 [trainer.py] => FB_epoch: 61
+2026-03-25 10:46:05,262 [trainer.py] => FB_epoch_inc: 61
+2026-03-25 10:46:05,262 [trainer.py] => FB_lr_init: 0.001
+2026-03-25 10:46:05,262 [trainer.py] => FB_lr_inc: 0.001
+2026-03-25 10:46:05,262 [trainer.py] => pool: 10
+2026-03-25 10:46:05,262 [trainer.py] => sg_num: 1
+2026-03-25 10:46:05,262 [trainer.py] => milestones: [30, 40, 50]
+2026-03-25 10:46:05,262 [trainer.py] => prefix: lora-continual-CLIP-v2
+2026-03-25 10:46:05,262 [trainer.py] => model_name: lora_clgcbm
+2026-03-25 10:46:05,262 [trainer.py] => model_size: ViT-B/16
+2026-03-25 10:46:05,262 [trainer.py] => convnet_type: none
+2026-03-25 10:46:05,262 [trainer.py] => num_workers: 8
+2026-03-25 10:46:05,262 [trainer.py] => model_type: clip
+2026-03-25 10:46:05,262 [trainer.py] => division_power: 5
+2026-03-25 10:46:05,262 [trainer.py] => linear_model: ['linear', 'bn', 'linear']
+2026-03-25 10:46:05,320 [trainer.py] => score_model: ['bn', 'linear']
+2026-03-25 10:46:05,320 [trainer.py] => regularizer: mahalanobis
+2026-03-25 10:46:05,320 [trainer.py] => print_freq: 10
+2026-03-25 10:46:05,320 [trainer.py] => memory_size: 0
+2026-03-25 10:46:05,320 [trainer.py] => repeat: False
+2026-03-25 10:46:05,320 [trainer.py] => lora_config: {'rank': 16, 'alpha': 32, 'dropout': 0.1, 'visual_lora': True, 'text_lora': True, 'cross_attention': True, 'num_heads': 8, 'anchor_lambda': 1.0, 'orthogonal_lambda': 0.1, 'attention_temperature': 0.07, 'num_concepts_per_task': 50}
+2026-03-25 10:46:12,602 [data_manager.py] => [68, 56, 78, 8, 23, 84, 90, 65, 74, 76, 40, 89, 3, 92, 55, 9, 26, 80, 43, 38, 58, 70, 77, 1, 85, 19, 17, 50, 28, 53, 13, 81, 45, 82, 6, 59, 83, 16, 15, 44, 91, 41, 72, 60, 79, 52, 20, 10, 31, 54, 37, 95, 14, 71, 96, 98, 97, 2, 64, 66, 42, 22, 35, 86, 24, 34, 87, 21, 99, 0, 88, 27, 18, 94, 11, 12, 47, 25, 30, 46, 62, 69, 36, 61, 7, 63, 75, 5, 32, 4, 51, 48, 73, 93, 39, 67, 29, 49, 57, 33]
+2026-03-25 10:46:12,699 [clgcbm_lora.py] => Task 0: Learning classes 0-10
+2026-03-25 10:46:19,463 [clgcbm_lora.py] => Task 0: Selected 50 concepts from 726 total concepts
+2026-03-25 10:46:26,576 [clgcbm_lora.py] => Task 0, Epoch 0: Loss=1.5547, Acc=93.50%
+2026-03-25 10:46:27,841 [trainer.py] => No NME accuracy.
+2026-03-25 10:46:27,841 [trainer.py] => CNN: {'total': 93.5, '00-09': 93.5, 'old': 93.5, 'new': 93.5}
+2026-03-25 10:46:27,841 [trainer.py] => CNN top1 curve: [93.5]
+2026-03-25 10:46:27,841 [trainer.py] => CNN top5 curve: [93.5]
+
+2026-03-25 10:46:27,844 [trainer.py] => Average Accuracy (CNN): 93.5
+2026-03-25 10:46:27,844 [clgcbm_lora.py] => Task 1: Learning classes 10-20
+2026-03-25 10:46:33,600 [clgcbm_lora.py] => Task 1: Selected 50 concepts from 717 total concepts
+2026-03-25 10:46:40,587 [clgcbm_lora.py] => Task 1, Epoch 0: Loss=1.7369, Acc=43.15%
+2026-03-25 10:46:42,609 [trainer.py] => No NME accuracy.
+2026-03-25 10:46:42,609 [trainer.py] => CNN: {'total': 43.15, '00-09': 43.15, '10-19': 43.15, 'old': 43.15, 'new': 43.15}
+2026-03-25 10:46:42,609 [trainer.py] => CNN top1 curve: [93.5, 43.15]
+2026-03-25 10:46:42,609 [trainer.py] => CNN top5 curve: [93.5, 43.15]
+
+2026-03-25 10:46:42,611 [trainer.py] => Average Accuracy (CNN): 68.325
+2026-03-25 10:46:42,611 [clgcbm_lora.py] => Task 2: Learning classes 20-30
+2026-03-25 10:46:48,409 [clgcbm_lora.py] => Task 2: Selected 50 concepts from 720 total concepts
+2026-03-25 10:46:56,283 [clgcbm_lora.py] => Task 2, Epoch 0: Loss=1.7557, Acc=31.83%
+2026-03-25 10:46:59,103 [trainer.py] => No NME accuracy.
+2026-03-25 10:46:59,104 [trainer.py] => CNN: {'total': 31.833333333333332, '00-09': 31.833333333333332, '10-19': 31.833333333333332, 'old': 31.833333333333332, 'new': 31.833333333333332}
+2026-03-25 10:46:59,104 [trainer.py] => CNN top1 curve: [93.5, 43.15, 31.833333333333332]
+2026-03-25 10:46:59,106 [trainer.py] => CNN top5 curve: [93.5, 43.15, 31.833333333333332]
+
+2026-03-25 10:46:59,106 [trainer.py] => Average Accuracy (CNN): 56.16111111111112
+2026-03-25 10:46:59,106 [clgcbm_lora.py] => Task 3: Learning classes 30-40
+2026-03-25 11:03:05,852 [trainer.py] => config: exps/lora_10,10_cifar100.json
+2026-03-25 11:03:05,852 [trainer.py] => compare: False
+2026-03-25 11:03:05,852 [trainer.py] => device: [device(type='cuda', index=0)]
+2026-03-25 11:03:05,852 [trainer.py] => seed: 1993
+2026-03-25 11:03:05,873 [trainer.py] => epochs: 91
+2026-03-25 11:03:05,873 [trainer.py] => batch_size: 64
+2026-03-25 11:03:05,873 [trainer.py] => lora_rank: 16
+2026-03-25 11:03:05,873 [trainer.py] => lora_alpha: 32
+2026-03-25 11:03:05,873 [trainer.py] => anchor_lambda: 1.0
+2026-03-25 11:03:05,873 [trainer.py] => orthogonal_lambda: 0.1
+2026-03-25 11:03:05,873 [trainer.py] => dataset: cifar100
+2026-03-25 11:03:05,873 [trainer.py] => shuffle: True
+2026-03-25 11:03:05,888 [trainer.py] => init_cls: 10
+2026-03-25 11:03:05,888 [trainer.py] => increment: 10
+2026-03-25 11:03:05,888 [trainer.py] => sim: 1
+2026-03-25 11:03:05,888 [trainer.py] => lr: 0.01
+2026-03-25 11:03:05,888 [trainer.py] => FB_epoch: 61
+2026-03-25 11:03:05,888 [trainer.py] => FB_epoch_inc: 61
+2026-03-25 11:03:05,888 [trainer.py] => FB_lr_init: 0.001
+2026-03-25 11:03:05,890 [trainer.py] => FB_lr_inc: 0.001
+2026-03-25 11:03:05,890 [trainer.py] => pool: 10
+2026-03-25 11:03:05,890 [trainer.py] => sg_num: 1
+2026-03-25 11:03:05,890 [trainer.py] => milestones: [30, 40, 50]
+2026-03-25 11:03:05,890 [trainer.py] => prefix: lora-continual-CLIP-v2
+2026-03-25 11:03:05,890 [trainer.py] => model_name: lora_clgcbm
+2026-03-25 11:03:05,913 [trainer.py] => model_size: ViT-B/16
+2026-03-25 11:03:05,913 [trainer.py] => convnet_type: none
+2026-03-25 11:03:05,913 [trainer.py] => num_workers: 8
+2026-03-25 11:03:05,913 [trainer.py] => model_type: clip
+2026-03-25 11:03:05,913 [trainer.py] => division_power: 5
+2026-03-25 11:03:05,913 [trainer.py] => linear_model: ['linear', 'bn', 'linear']
+2026-03-25 11:03:05,950 [trainer.py] => score_model: ['bn', 'linear']
+2026-03-25 11:03:05,950 [trainer.py] => regularizer: mahalanobis
+2026-03-25 11:03:05,950 [trainer.py] => print_freq: 10
+2026-03-25 11:03:05,950 [trainer.py] => memory_size: 0
+2026-03-25 11:03:05,950 [trainer.py] => repeat: False
+2026-03-25 11:03:05,950 [trainer.py] => lora_config: {'rank': 16, 'alpha': 32, 'dropout': 0.1, 'visual_lora': True, 'text_lora': True, 'cross_attention': True, 'num_heads': 8, 'anchor_lambda': 1.0, 'orthogonal_lambda': 0.1, 'attention_temperature': 0.07, 'num_concepts_per_task': 100}
+2026-03-25 11:03:13,162 [data_manager.py] => [68, 56, 78, 8, 23, 84, 90, 65, 74, 76, 40, 89, 3, 92, 55, 9, 26, 80, 43, 38, 58, 70, 77, 1, 85, 19, 17, 50, 28, 53, 13, 81, 45, 82, 6, 59, 83, 16, 15, 44, 91, 41, 72, 60, 79, 52, 20, 10, 31, 54, 37, 95, 14, 71, 96, 98, 97, 2, 64, 66, 42, 22, 35, 86, 24, 34, 87, 21, 99, 0, 88, 27, 18, 94, 11, 12, 47, 25, 30, 46, 62, 69, 36, 61, 7, 63, 75, 5, 32, 4, 51, 48, 73, 93, 39, 67, 29, 49, 57, 33]
+2026-03-25 11:03:13,259 [clgcbm_lora.py] => Task 0: Learning classes 0-10
+2026-03-25 11:03:20,778 [clgcbm_lora.py] => Task 0: Selected 100 concepts from 726 total concepts
+2026-03-25 11:03:28,086 [clgcbm_lora.py] => Task 0, Epoch 0: Loss=1.5732, Acc=94.00%
+2026-03-25 11:04:18,596 [clgcbm_lora.py] => Task 0, Epoch 10: Loss=0.1352, Acc=96.40%
+2026-03-25 11:05:11,388 [clgcbm_lora.py] => Task 0, Epoch 20: Loss=0.0691, Acc=96.40%
+2026-03-25 11:06:04,242 [clgcbm_lora.py] => Task 0, Epoch 30: Loss=0.0471, Acc=96.40%
+2026-03-25 11:06:57,585 [clgcbm_lora.py] => Task 0, Epoch 40: Loss=0.0360, Acc=96.10%
+2026-03-25 11:07:50,250 [clgcbm_lora.py] => Task 0, Epoch 50: Loss=0.0295, Acc=97.00%
+2026-03-25 11:08:42,775 [clgcbm_lora.py] => Task 0, Epoch 60: Loss=0.0197, Acc=96.60%
+2026-03-25 11:09:35,617 [clgcbm_lora.py] => Task 0, Epoch 70: Loss=0.0163, Acc=96.80%
+2026-03-25 11:10:27,946 [clgcbm_lora.py] => Task 0, Epoch 80: Loss=0.0171, Acc=96.80%
+2026-03-25 11:11:20,534 [clgcbm_lora.py] => Task 0, Epoch 90: Loss=0.0098, Acc=96.50%
+2026-03-25 11:11:21,956 [trainer.py] => No NME accuracy.
+2026-03-25 11:11:21,956 [trainer.py] => CNN: {'total': 96.5, '00-09': 96.5, 'old': 96.5, 'new': 96.5}
+2026-03-25 11:11:21,956 [trainer.py] => CNN top1 curve: [96.5]
+2026-03-25 11:11:21,956 [trainer.py] => CNN top5 curve: [96.5]
+
+2026-03-25 11:11:21,956 [trainer.py] => Average Accuracy (CNN): 96.5
+2026-03-25 11:11:21,956 [clgcbm_lora.py] => Task 1: Learning classes 10-20
+2026-03-25 11:11:28,697 [clgcbm_lora.py] => Task 1: Selected 100 concepts from 717 total concepts
+2026-03-25 11:11:35,952 [clgcbm_lora.py] => Task 1, Epoch 0: Loss=1.9160, Acc=76.80%
+2026-03-25 11:12:29,855 [clgcbm_lora.py] => Task 1, Epoch 10: Loss=0.2104, Acc=53.50%
+2026-03-25 11:13:23,842 [clgcbm_lora.py] => Task 1, Epoch 20: Loss=0.1597, Acc=50.50%
+2026-03-25 11:14:17,580 [clgcbm_lora.py] => Task 1, Epoch 30: Loss=0.1836, Acc=49.25%
+2026-03-25 11:15:11,807 [clgcbm_lora.py] => Task 1, Epoch 40: Loss=0.1083, Acc=48.85%
+2026-03-25 11:16:05,441 [clgcbm_lora.py] => Task 1, Epoch 50: Loss=0.0943, Acc=47.30%
+2026-03-25 11:16:59,549 [clgcbm_lora.py] => Task 1, Epoch 60: Loss=0.0744, Acc=47.45%
+2026-03-25 11:17:53,103 [clgcbm_lora.py] => Task 1, Epoch 70: Loss=0.0737, Acc=46.75%
+2026-03-25 11:18:47,380 [clgcbm_lora.py] => Task 1, Epoch 80: Loss=0.0675, Acc=46.85%
+2026-03-25 11:19:41,079 [clgcbm_lora.py] => Task 1, Epoch 90: Loss=0.0661, Acc=46.70%
+2026-03-25 11:19:43,225 [trainer.py] => No NME accuracy.
+2026-03-25 11:19:43,225 [trainer.py] => CNN: {'total': 46.7, '00-09': 46.7, '10-19': 46.7, 'old': 46.7, 'new': 46.7}
+2026-03-25 11:19:43,225 [trainer.py] => CNN top1 curve: [96.5, 46.7]
+2026-03-25 11:19:43,225 [trainer.py] => CNN top5 curve: [96.5, 46.7]
+
+2026-03-25 11:19:43,228 [trainer.py] => Average Accuracy (CNN): 71.6
+2026-03-25 11:19:43,228 [clgcbm_lora.py] => Task 2: Learning classes 20-30
+2026-03-25 11:19:49,978 [clgcbm_lora.py] => Task 2: Selected 100 concepts from 720 total concepts
+2026-03-25 11:19:58,467 [clgcbm_lora.py] => Task 2, Epoch 0: Loss=2.1527, Acc=42.40%
+2026-03-25 11:20:55,117 [clgcbm_lora.py] => Task 2, Epoch 10: Loss=0.0964, Acc=33.23%
+2026-03-25 11:21:50,657 [clgcbm_lora.py] => Task 2, Epoch 20: Loss=0.0545, Acc=32.93%
+2026-03-25 17:57:06,641 [trainer.py] => config: exps/lora_10,10_cifar100.json
+2026-03-25 17:57:06,642 [trainer.py] => compare: False
+2026-03-25 17:57:06,642 [trainer.py] => device: [device(type='cuda', index=0)]
+2026-03-25 17:57:06,642 [trainer.py] => seed: 1993
+2026-03-25 17:57:06,642 [trainer.py] => epochs: 31
+2026-03-25 17:57:06,680 [trainer.py] => batch_size: 64
+2026-03-25 17:57:06,680 [trainer.py] => lora_rank: 16
+2026-03-25 17:57:06,680 [trainer.py] => lora_alpha: 32
+2026-03-25 17:57:06,680 [trainer.py] => anchor_lambda: 1.0
+2026-03-25 17:57:06,680 [trainer.py] => orthogonal_lambda: 0.1
+2026-03-25 17:57:06,680 [trainer.py] => dataset: cifar100
+2026-03-25 17:57:06,680 [trainer.py] => shuffle: True
+2026-03-25 17:57:06,680 [trainer.py] => init_cls: 10
+2026-03-25 17:57:06,680 [trainer.py] => increment: 10
+2026-03-25 17:57:06,680 [trainer.py] => sim: 1
+2026-03-25 17:57:06,681 [trainer.py] => lr: 0.01
+2026-03-25 17:57:06,681 [trainer.py] => FB_epoch: 61
+2026-03-25 17:57:06,681 [trainer.py] => FB_epoch_inc: 61
+2026-03-25 17:57:06,681 [trainer.py] => FB_lr_init: 0.001
+2026-03-25 17:57:06,681 [trainer.py] => FB_lr_inc: 0.001
+2026-03-25 17:57:06,681 [trainer.py] => pool: 10
+2026-03-25 17:57:06,705 [trainer.py] => sg_num: 1
+2026-03-25 17:57:06,705 [trainer.py] => milestones: [30, 40, 50]
+2026-03-25 17:57:06,705 [trainer.py] => prefix: lora-continual-CLIP-v2
+2026-03-25 17:57:06,705 [trainer.py] => model_name: lora_clgcbm
+2026-03-25 17:57:06,705 [trainer.py] => model_size: ViT-B/16
+2026-03-25 17:57:06,705 [trainer.py] => convnet_type: none
+2026-03-25 17:57:06,705 [trainer.py] => num_workers: 8
+2026-03-25 17:57:06,706 [trainer.py] => model_type: clip
+2026-03-25 17:57:06,706 [trainer.py] => division_power: 5
+2026-03-25 17:57:06,706 [trainer.py] => linear_model: ['linear', 'bn', 'linear']
+2026-03-25 17:57:06,706 [trainer.py] => score_model: ['bn', 'linear']
+2026-03-25 17:57:06,706 [trainer.py] => regularizer: mahalanobis
+2026-03-25 17:57:06,706 [trainer.py] => print_freq: 10
+2026-03-25 17:57:06,706 [trainer.py] => memory_size: 0
+2026-03-25 17:57:06,706 [trainer.py] => repeat: False
+2026-03-25 17:57:06,706 [trainer.py] => lora_config: {'rank': 16, 'alpha': 32, 'dropout': 0.1, 'visual_lora': True, 'text_lora': True, 'cross_attention': True, 'num_heads': 8, 'anchor_lambda': 1.0, 'orthogonal_lambda': 0.1, 'attention_temperature': 0.07, 'num_concepts_per_task': 100}
